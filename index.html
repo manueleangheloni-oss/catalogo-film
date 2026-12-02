@@ -99,10 +99,8 @@ footer{margin-top:24px;color:var(--muted);font-size:12px;
   <select id="duration">
    <option value="">Tutte le durate</option>
    <option value="under90">Meno di 1h 30m</option>
-   <option value="90-105">Da 1h 30m a 1h 45m</option>
-   <option value="106-120">Da 1h 46m a 2h 00m</option>
-   <option value="121-150">Da 2h 01m a 2h 30m</option>
-   <option value="over150">Oltre 2h 30m</option>
+   <option value="90-120">Da 1h 30m a 2h 00m</option>
+   <option value="over120">Oltre 2h 00m</option>
    <option value="unknown">Durata da verificare</option>
   </select>
   <select id="month">
@@ -120,13 +118,31 @@ footer{margin-top:24px;color:var(--muted);font-size:12px;
  <div class="grid" id="grid"><div class="loading">Caricamento dei film…</div></div>
 
  <footer>
-  <b>Nota editoriale:</b> le durate sono espresse in ore e minuti reali (es. 1h 45m). Le collocazioni indicano le fasce di programmazione.
+  <b>Nota editoriale:</b> generi e collocazioni sono raggruppati in categorie essenziali per una consultazione rapida.
  </footer>
 </main>
 
 <script>
 const $ = id => document.getElementById(id);
 let films = [];
+
+// SOLO QUESTI GENERI COMPARIRANNO NEL MENU (puoi modificarli qui)
+const GENERI_AMMESSI = [
+ "Azione / Avventura",
+ "Commedia",
+ "Documentario",
+ "Drammatico",
+ "Family",
+ "Thriller / Horror",
+ "Western"
+];
+
+// SOLO QUESTE COLLOCAZIONI COMPARIRANNO NEL MENU (puoi modificarle qui)
+const COLLOCAZIONI_AMMESSE = [
+ "Pomeriggio",
+ "Prima Serata",
+ "Seconda Serata"
+];
 
 function normalizza(value){
  return String(value || "")
@@ -137,6 +153,25 @@ function esc(value){
  return String(value ?? "").replace(/[&<>"']/g,c=>({
   "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
  }[c]));
+}
+function riduciGenere(raw){
+ const g = normalizza(raw);
+ if(!g || g === "da verificare") return "Drammatico";
+ if(g.includes("western")) return "Western";
+ if(g.includes("commedia") || g.includes("musical") || g.includes("sentimentale")) return "Commedia";
+ if(g.includes("documentario")) return "Documentario";
+ if(g.includes("family") || g.includes("ragazzi") || g.includes("natale")) return "Family";
+ if(g.includes("thriller") || g.includes("horror") || g.includes("giallo") || g.includes("poliziesco")) return "Thriller / Horror";
+ if(g.includes("azione") || g.includes("avventura") || g.includes("guerra") || g.includes("fantascienza") || g.includes("fantasy") || g.includes("storico")) return "Azione / Avventura";
+ return "Drammatico";
+}
+function riduciCollocazione(raw){
+ const s = normalizza(raw);
+ if(!s || s === "da valutare") return "Prima Serata";
+ if(s.includes("seconda") || s.includes("notte") || s.includes("tarda")) return "Seconda Serata";
+ if(s.includes("pomeriggio") || s.includes("daytime") || s.includes("mattin")) return "Pomeriggio";
+ if(s.includes("weekend")) return "Pomeriggio";
+ return "Prima Serata";
 }
 function formattaHM(min){
  const n = Number(min);
@@ -165,15 +200,13 @@ function isUpcoming(f){
  return Boolean(f.mese_programmazione || f.in_arrivo);
 }
 function buildFilters(){
- const years = new Set(), genres = new Set(), slots = new Set();
+ const years = new Set();
  films.forEach(f=>{
   String(f.anni_archivio||"").split(",").forEach(y=>{if(y.trim()) years.add(y.trim())});
-  if(f.genere && f.genere !== "Da verificare") genres.add(f.genere);
-  if(f.collocazione && f.collocazione !== "Da valutare") slots.add(f.collocazione);
  });
  [...years].sort().forEach(y=>$("year").add(new Option(y,y)));
- [...genres].sort().forEach(g=>$("genre").add(new Option(g,g)));
- [...slots].sort().forEach(s=>$("slot").add(new Option(s,s)));
+ GENERI_AMMESSI.forEach(g=>$("genre").add(new Option(g,g)));
+ COLLOCAZIONI_AMMESSE.forEach(s=>$("slot").add(new Option(s,s)));
 }
 function matchDuration(f, filter){
  if(!filter) return true;
@@ -181,10 +214,8 @@ function matchDuration(f, filter){
  if(filter === "unknown") return !n;
  if(!n) return false;
  if(filter === "under90") return n < 90;
- if(filter === "90-105") return n >= 90 && n <= 105;
- if(filter === "106-120") return n >= 106 && n <= 120;
- if(filter === "121-150") return n >= 121 && n <= 150;
- if(filter === "over150") return n > 150;
+ if(filter === "90-120") return n >= 90 && n <= 120;
+ if(filter === "over120") return n > 120;
  return true;
 }
 function render(){
@@ -194,17 +225,19 @@ function render(){
  const duration = $("duration").value;
 
  const list = films.filter(f=>{
+  const gen = riduciGenere(f.genere);
+  const col = riduciCollocazione(f.collocazione);
   const blob = normalizza([
-   f.titolo, f.genere, f.regia, f.cast, f.nota_editoriale,
-   f.collocazione, f.anni_archivio, f.mese_programmazione
+   f.titolo, f.genere, gen, f.regia, f.cast, f.nota_editoriale,
+   f.collocazione, col, f.anni_archivio, f.mese_programmazione
   ].join(" "));
   const years = String(f.anni_archivio||"").split(",").map(x=>x.trim());
   const monthOk = !month || normalizza(f.mese_programmazione) === normalizza(month);
   return (!q || blob.includes(q))
    && (!year || years.includes(year))
    && monthOk
-   && (!genre || f.genere === genre)
-   && (!slot || f.collocazione === slot)
+   && (!genre || gen === genre)
+   && (!slot || col === slot)
    && matchDuration(f, duration);
  });
 
@@ -216,15 +249,17 @@ function card(f){
  const upcoming = isUpcoming(f);
  const duration = durataTesto(f);
  const unknown = duration === "DA VERIFICARE";
+ const gen = riduciGenere(f.genere);
+ const col = riduciCollocazione(f.collocazione);
  const poster = f.locandina ? `<img class="poster" src="${esc(f.locandina)}" alt="${esc(f.titolo)}" loading="lazy">` : "";
  return `<article class="film">
   ${poster}
   <div class="film-body">
    <h3>${esc(f.titolo)}</h3>
    <div class="chips">
-    ${f.genere ? `<span class="chip">${esc(f.genere)}</span>` : ""}
+    <span class="chip">${esc(gen)}</span>
     ${upcoming ? `<span class="chip inarrivo">IN ARRIVO · ${esc(f.mese_programmazione||"").toUpperCase()}</span>` : ""}
-    ${f.collocazione ? `<span class="chip">${esc(f.collocazione)}</span>` : ""}
+    <span class="chip">${esc(col)}</span>
     ${f.stato==="Verificato web" ? '<span class="chip verified">VERIFICATO</span>' : ""}
    </div>
    <div class="duration ${unknown?"unknown":""}">
