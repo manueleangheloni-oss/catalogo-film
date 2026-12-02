@@ -1,386 +1,264 @@
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="it">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Catalogo Film | TELENOSTRA - Prima Tivvù</title>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Catalogo Film | PTV & Telenostra</title>
 <style>
-:root {
-  --bg:#10131b; --panel:#191f2b; --panel2:#202838;
-  --text:#f4f5f8; --muted:#aab3c2; --accent:#e5b64b;
-  --border:#30394a; --green:#6fd6a0;
+:root{
+ --bg:#0b1220;--panel:#121d30;--muted:#aab7ca;
+ --line:#27364d;--gold:#e7b85c;--white:#f5f7fb;
 }
 *{box-sizing:border-box}
-body {
-  margin:0;background:var(--bg);color:var(--text);
-  font-family:Arial,Helvetica,sans-serif;
+body{
+ margin:0;background:linear-gradient(135deg,#0b1220,#111d30);
+ color:var(--white);font:15px/1.5 system-ui,Segoe UI,Arial
 }
-header {
-  padding:34px 22px 26px;text-align:center;
-  background:linear-gradient(135deg,#171e2b,#252d3d);
-  border-bottom:1px solid var(--border);
+header{
+ padding:38px max(20px,calc((100vw - 1200px)/2));
+ border-bottom:1px solid var(--line);
+ background:radial-gradient(circle at 85% 0%,#263e5c,transparent 42%)
 }
-header h1 {
-  margin:0;font-size:clamp(25px,4vw,39px);
-  letter-spacing:1px;
+.kicker{color:var(--gold);letter-spacing:.18em;font-size:11px;font-weight:800}
+h1{font-size:clamp(28px,5vw,48px);margin:8px 0}
+header p{max-width:760px;color:var(--muted);margin:0}
+main{max-width:1200px;margin:auto;padding:24px 20px 60px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-bottom:22px}
+.stat,.filters,.film{background:var(--panel);border:1px solid var(--line);border-radius:15px}
+.stat{padding:16px}.stat b{display:block;font-size:27px;color:var(--gold)}
+.stat span{color:var(--muted);font-size:12px}
+.filters{
+ padding:16px;display:grid;
+ grid-template-columns:repeat(3,1fr);
+ gap:10px;margin-bottom:16px
 }
-header p {color:var(--muted);margin:10px 0 0}
-main {max-width:1450px;margin:auto;padding:24px 18px 60px}
-.stats {
-  display:flex;gap:12px;flex-wrap:wrap;margin-bottom:22px;
+.filters input{grid-column:1/-1}
+input,select{
+ width:100%;padding:12px 13px;border:1px solid var(--line);
+ border-radius:10px;background:#0b1423;color:var(--white);font:inherit
 }
-.stat {
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:12px;padding:13px 18px;flex:1;min-width:145px;
+.meta{display:flex;justify-content:space-between;align-items:center;
+ color:var(--muted);font-size:13px;margin:12px 2px}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.film{padding:16px;min-width:0;display:flex;gap:14px;align-items:flex-start}
+.poster{
+ width:78px;height:114px;object-fit:cover;border-radius:9px;
+ border:1px solid var(--line);flex-shrink:0;background:#0b1423
 }
-.stat strong {display:block;font-size:25px;color:var(--accent)}
-.stat span {font-size:12px;color:var(--muted)}
-.filters {
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:14px;padding:18px;margin-bottom:22px;
+.film-body{flex:1;min-width:0}
+.film h3{margin:0 0 8px;font-size:18px}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin:8px 0}
+.chip{font-size:11px;padding:4px 8px;border-radius:20px;background:#22334b;color:#dce7f5}
+.inarrivo{background:#59451f;color:#ffe2a1}
+.verified{background:#173d35;color:#a8ebd0}
+.duration{
+ display:flex;align-items:center;gap:12px;
+ background:linear-gradient(100deg,#2c3d53,#18273b);
+ border:1px solid #71869f;border-radius:12px;
+ padding:10px 14px;margin:12px 0
 }
-.filters h2 {font-size:16px;margin:0 0 14px}
-.filter-grid {
-  display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr));
-  gap:12px;
+.duration .clock{font-size:24px;line-height:1}
+.duration .label{font-size:10px;letter-spacing:.16em;color:#bdcce0;font-weight:900}
+.duration strong{font-size:22px;line-height:1.15;color:#fff;display:block}
+.duration.unknown{border-style:dashed;background:#1a2535}
+.duration.unknown strong{font-size:14px;color:#f0bd73}
+.film p{margin:8px 0;color:#d2dbea;font-size:13px}
+.details{color:var(--muted);font-size:12px}
+.empty,.loading,.error{
+ background:var(--panel);border:1px solid var(--line);
+ border-radius:15px;padding:25px;color:var(--muted);text-align:center;grid-column:1/-1
 }
-input,select {
-  width:100%;padding:12px;border-radius:8px;
-  border:1px solid var(--border);background:#101722;
-  color:var(--text);font-size:14px;
-}
-input::placeholder {color:#8792a3}
-.results-bar {
-  display:flex;justify-content:space-between;align-items:center;
-  flex-wrap:wrap;gap:10px;margin:20px 2px;
-}
-.results-bar strong {color:var(--accent)}
-#films {
-  display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));
-  gap:15px;
-}
-.film {
-  background:var(--panel);border:1px solid var(--border);
-  border-radius:13px;padding:17px;display:flex;
-  flex-direction:column;gap:10px;min-width:0;
-}
-.film h3 {font-size:18px;line-height:1.3;margin:0}
-.badges {display:flex;flex-wrap:wrap;gap:6px}
-.badge {
-  display:inline-block;padding:5px 8px;border-radius:6px;
-  background:var(--panel2);color:var(--muted);font-size:11px;
-}
-.badge.upcoming {background:#493b1d;color:#ffdc83}
-.badge.verified {background:#173b2d;color:#8ee4b5}
-.badge.unverified {background:#3d2c20;color:#ffc18a}
-.details {font-size:13px;line-height:1.55;color:#d4d9e2}
-.details b {color:#fff}
-.note {
-  border-top:1px solid var(--border);padding-top:10px;
-  color:var(--muted);font-size:12px;line-height:1.5;
-}
-.empty {
-  grid-column:1/-1;text-align:center;padding:45px 15px;
-  color:var(--muted);background:var(--panel);border-radius:12px;
-}
-footer {text-align:center;color:var(--muted);font-size:12px;padding:25px}
-#error {display:none;color:#ffb1a8;padding:20px;background:#3a2024;border-radius:10px}
-@media(max-width:600px){
-  main{padding:16px 12px 40px}
-  header{padding:26px 15px}
-  .stat{min-width:calc(50% - 8px)}
+footer{margin-top:24px;color:var(--muted);font-size:12px;
+ border-top:1px solid var(--line);padding-top:18px}
+@media(max-width:760px){
+ .stats{grid-template-columns:repeat(2,1fr)}
+ .filters{grid-template-columns:1fr 1fr}
+ .grid{grid-template-columns:1fr}
 }
 </style>
 </head>
 <body>
-
 <header>
-  <h1>CATALOGO FILM</h1>
-  <p>TELENOSTRA · PRIMA TIVVÙ · Archivio e programmazione</p>
+ <div class="kicker">PTV · TELENOSTRA · ARCHIVIO CINEMATOGRAFICO</div>
+ <h1>Catalogo Film</h1>
+ <p>Archivio cinematografico e programmazione in arrivo. Cerca i titoli, consulta le schede e filtra per durata, genere, collocazione e mese di programmazione.</p>
 </header>
 
 <main>
-  <section class="stats">
-    <div class="stat"><strong id="totalFilms">—</strong><span>Film in catalogo</span></div>
-    <div class="stat"><strong id="upcomingFilms">—</strong><span>Titoli in arrivo</span></div>
-    <div class="stat"><strong id="archiveFilms">—</strong><span>Titoli d'archivio</span></div>
-  </section>
+ <div class="stats">
+  <div class="stat"><b id="total">—</b><span>Titoli in catalogo</span></div>
+  <div class="stat"><b id="upcoming">—</b><span>Titoli in arrivo</span></div>
+  <div class="stat"><b id="timed">—</b><span>Con durata</span></div>
+  <div class="stat"><b id="archives">4</b><span>Annate archivio</span></div>
+ </div>
 
-  <section class="filters">
-    <h2>Ricerca e filtri</h2>
-    <div class="filter-grid">
-      <input id="search" type="search" placeholder="Cerca un titolo...">
+ <section class="filters">
+  <input id="q" type="search" placeholder="Cerca titolo, regista, attore, genere…">
+  <select id="genre"><option value="">Tutti i generi</option></select>
+  <select id="slot"><option value="">Tutte le collocazioni</option></select>
+  <select id="duration">
+   <option value="">Tutte le durate</option>
+   <option value="under90">Meno di 1h 30m</option>
+   <option value="90-105">Da 1h 30m a 1h 45m</option>
+   <option value="106-120">Da 1h 46m a 2h 00m</option>
+   <option value="121-150">Da 2h 01m a 2h 30m</option>
+   <option value="over150">Oltre 2h 30m</option>
+   <option value="unknown">Durata da verificare</option>
+  </select>
+  <select id="month">
+   <option value="">Tutti i mesi</option>
+   <option>Ottobre</option><option>Novembre</option><option>Dicembre</option>
+   <option>Gennaio</option><option>Febbraio</option><option>Marzo</option><option>Aprile</option>
+  </select>
+  <select id="year"><option value="">Tutte le annate archivio</option></select>
+ </section>
 
-      <select id="month">
-        <option value="">Tutti i mesi di programmazione</option>
-        <option>Ottobre</option><option>Novembre</option>
-        <option>Dicembre</option><option>Gennaio</option>
-        <option>Febbraio</option><option>Marzo</option><option>Aprile</option>
-      </select>
+ <div class="meta">
+  <span id="count">Caricamento catalogo…</span>
+  <span>Ordine alfabetico · filtri in tempo reale</span>
+ </div>
+ <div class="grid" id="grid"><div class="loading">Caricamento dei film…</div></div>
 
-      <select id="duration">
-        <option value="">Tutte le durate</option>
-        <option value="under90">Meno di 90 minuti</option>
-        <option value="90-120">Da 90 a 120 minuti</option>
-        <option value="121-150">Da 121 a 150 minuti</option>
-        <option value="over150">Oltre 150 minuti</option>
-      </select>
-
-      <select id="genre">
-        <option value="">Tutti i generi</option>
-      </select>
-
-      <select id="slot">
-        <option value="">Tutte le collocazioni</option>
-      </select>
-
-      <select id="year">
-        <option value="">Tutti gli anni d'archivio</option>
-      </select>
-
-      <select id="type">
-        <option value="">Archivio e programmazione</option>
-        <option value="upcoming">Solo titoli in arrivo</option>
-        <option value="archive">Solo archivio</option>
-      </select>
-    </div>
-  </section>
-
-  <div class="results-bar">
-    <span>Film visualizzati: <strong id="resultCount">0</strong></span>
-    <span id="loading">Caricamento catalogo...</span>
-  </div>
-
-  <div id="error"></div>
-  <section id="films"></section>
+ <footer>
+  <b>Nota editoriale:</b> le durate sono espresse in ore e minuti reali (es. 1h 45m). Le collocazioni indicano le fasce di programmazione.
+ </footer>
 </main>
 
-<footer>
-  Catalogo interno · TELENOSTRA / Prima Tivvù
-</footer>
-
 <script>
-const MONTHS = [
-  "Ottobre","Novembre","Dicembre","Gennaio",
-  "Febbraio","Marzo","Aprile"
-];
-
-let allFilms = [];
-
 const $ = id => document.getElementById(id);
+let films = [];
 
-function clean(value) {
-  return String(value ?? "").trim();
+function normalizza(value){
+ return String(value || "")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g,"")
+  .toLowerCase().trim();
 }
-
-function escapeHTML(value) {
-  return clean(value).replace(/[&<>"']/g, char => ({
-    "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
-  })[char]);
+function esc(value){
+ return String(value ?? "").replace(/[&<>"']/g,c=>({
+  "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+ }[c]));
 }
-
-function isUpcoming(film) {
-  return film.in_arrivo === true ||
-    (film.mese_programmazione && clean(film.mese_programmazione) !== "");
+function formattaHM(min){
+ const n = Number(min);
+ if(!Number.isFinite(n) || n <= 0) return "";
+ const h = Math.floor(n / 60);
+ const m = Math.round(n % 60);
+ if(h === 0) return `${m}m`;
+ return `${h}h ${String(m).padStart(2,"0")}m`;
 }
-
-function monthName(film) {
-  let value = clean(film.mese_programmazione);
-  if (!value) return "";
-  return value.charAt(0).toUpperCase() + value.slice(1).toLowerCase();
+function minutiFilm(f){
+ if(Number(f.durata_minuti) > 0) return Number(f.durata_minuti);
+ const raw = String(f.durata_visual || f.durata || "");
+ const hm = raw.match(/(\d+)\s*h\s*(\d{1,2})\s*m/i);
+ if(hm) return Number(hm[1])*60 + Number(hm[2]);
+ const hOnly = raw.match(/(\d+)\s*h\b/i);
+ if(hOnly) return Number(hOnly[1])*60;
+ const mOnly = raw.match(/(\d{1,3})\s*m/i);
+ if(mOnly) return Number(mOnly[1]);
+ return null;
 }
+function durataTesto(f){
+ const m = minutiFilm(f);
+ return m ? formattaHM(m) : "DA VERIFICARE";
+}
+function isUpcoming(f){
+ return Boolean(f.mese_programmazione || f.in_arrivo);
+}
+function buildFilters(){
+ const years = new Set(), genres = new Set(), slots = new Set();
+ films.forEach(f=>{
+  String(f.anni_archivio||"").split(",").forEach(y=>{if(y.trim()) years.add(y.trim())});
+  if(f.genere && f.genere !== "Da verificare") genres.add(f.genere);
+  if(f.collocazione && f.collocazione !== "Da valutare") slots.add(f.collocazione);
+ });
+ [...years].sort().forEach(y=>$("year").add(new Option(y,y)));
+ [...genres].sort().forEach(g=>$("genre").add(new Option(g,g)));
+ [...slots].sort().forEach(s=>$("slot").add(new Option(s,s)));
+}
+function matchDuration(f, filter){
+ if(!filter) return true;
+ const n = minutiFilm(f);
+ if(filter === "unknown") return !n;
+ if(!n) return false;
+ if(filter === "under90") return n < 90;
+ if(filter === "90-105") return n >= 90 && n <= 105;
+ if(filter === "106-120") return n >= 106 && n <= 120;
+ if(filter === "121-150") return n >= 121 && n <= 150;
+ if(filter === "over150") return n > 150;
+ return true;
+}
+function render(){
+ const q = normalizza($("q").value);
+ const year = $("year").value, month = $("month").value;
+ const genre = $("genre").value, slot = $("slot").value;
+ const duration = $("duration").value;
 
-function durationValues(film) {
-  let values = [];
-  const candidates = [
-    film.durate, film.durata_minuti, film.durata_griglia,
-    film.durata, film.durata_visual
-  ];
+ const list = films.filter(f=>{
+  const blob = normalizza([
+   f.titolo, f.genere, f.regia, f.cast, f.nota_editoriale,
+   f.collocazione, f.anni_archivio, f.mese_programmazione
+  ].join(" "));
+  const years = String(f.anni_archivio||"").split(",").map(x=>x.trim());
+  const monthOk = !month || normalizza(f.mese_programmazione) === normalizza(month);
+  return (!q || blob.includes(q))
+   && (!year || years.includes(year))
+   && monthOk
+   && (!genre || f.genere === genre)
+   && (!slot || f.collocazione === slot)
+   && matchDuration(f, duration);
+ });
 
-  candidates.forEach(value => {
-    if (Array.isArray(value)) {
-      value.forEach(v => values.push(...extractNumbers(v)));
-    } else {
-      values.push(...extractNumbers(value));
-    }
+ list.sort((a,b)=>String(a.titolo||"").localeCompare(String(b.titolo||""),"it"));
+ $("count").textContent = list.length + " titoli visualizzati su " + films.length;
+ $("grid").innerHTML = list.length ? list.map(card).join("") : '<div class="empty">Nessun film corrisponde ai filtri selezionati.</div>';
+}
+function card(f){
+ const upcoming = isUpcoming(f);
+ const duration = durataTesto(f);
+ const unknown = duration === "DA VERIFICARE";
+ const poster = f.locandina ? `<img class="poster" src="${esc(f.locandina)}" alt="${esc(f.titolo)}" loading="lazy">` : "";
+ return `<article class="film">
+  ${poster}
+  <div class="film-body">
+   <h3>${esc(f.titolo)}</h3>
+   <div class="chips">
+    ${f.genere ? `<span class="chip">${esc(f.genere)}</span>` : ""}
+    ${upcoming ? `<span class="chip inarrivo">IN ARRIVO · ${esc(f.mese_programmazione||"").toUpperCase()}</span>` : ""}
+    ${f.collocazione ? `<span class="chip">${esc(f.collocazione)}</span>` : ""}
+    ${f.stato==="Verificato web" ? '<span class="chip verified">VERIFICATO</span>' : ""}
+   </div>
+   <div class="duration ${unknown?"unknown":""}">
+    <span class="clock">◷</span>
+    <div><div class="label">DURATA</div><strong>${esc(duration)}</strong></div>
+   </div>
+   <div class="details">Archivio: ${esc(f.anni_archivio||"—")}${f.anno_film ? ` · Anno: ${esc(f.anno_film)}` : ""}</div>
+   ${f.regia ? `<p><b>Regia:</b> ${esc(f.regia)}</p>` : ""}
+   ${f.cast ? `<p><b>Cast:</b> ${esc(f.cast)}</p>` : ""}
+   ${f.nota_editoriale ? `<p>${esc(f.nota_editoriale)}</p>` : ""}
+  </div>
+ </article>`;
+}
+async function init(){
+ try{
+  const response = await fetch("./catalogo_aggiornato.json",{cache:"no-store"});
+  if(!response.ok) throw new Error("Impossibile caricare catalogo_aggiornato.json");
+  const data = await response.json();
+  films = Array.isArray(data) ? data : (data.films || data.catalogo || []);
+  $("total").textContent = films.length;
+  $("upcoming").textContent = films.filter(isUpcoming).length;
+  $("timed").textContent = films.filter(f=>Boolean(minutiFilm(f))).length;
+  buildFilters();
+  render();
+  ["q","year","month","genre","slot","duration"].forEach(id=>{
+   $(id).addEventListener(id==="q" ? "input" : "change", render);
   });
-
-  return [...new Set(values.filter(n => n > 0 && n < 1000))];
+ }catch(error){
+  $("count").textContent = "Errore nel caricamento";
+  $("grid").innerHTML = '<div class="error">Non riesco a leggere catalogo_aggiornato.json nella cartella principale del repository.</div>';
+  console.error(error);
+ }
 }
-
-function extractNumbers(value) {
-  if (value === null || value === undefined) return [];
-  if (typeof value === "number") return [value];
-  const matches = String(value).match(/\d{2,3}/g);
-  return matches ? matches.map(Number) : [];
-}
-
-function durationText(film) {
-  const values = durationValues(film);
-  if (!values.length) return "Non disponibile";
-  return values.map(v => v + " min").join(" / ");
-}
-
-function durationMatches(film, filter) {
-  if (!filter) return true;
-  const values = durationValues(film);
-  if (!values.length) return false;
-
-  const ranges = {
-    under90: n => n < 90,
-    "90-120": n => n >= 90 && n <= 120,
-    "121-150": n => n >= 121 && n <= 150,
-    over150: n => n > 150
-  };
-  return values.some(ranges[filter]);
-}
-
-function splitValues(value) {
-  if (Array.isArray(value)) return value.map(clean).filter(Boolean);
-  return clean(value).split(/[;,|]/).map(s => s.trim()).filter(Boolean);
-}
-
-function fillSelect(id, values) {
-  const select = $(id);
-  const unique = [...new Set(values.map(clean).filter(Boolean))]
-    .sort((a,b) => a.localeCompare(b,"it"));
-  unique.forEach(value => {
-    const option = document.createElement("option");
-    option.value = value;
-    option.textContent = value;
-    select.appendChild(option);
-  });
-}
-
-function archiveYears(film) {
-  return splitValues(film.anni_archivio);
-}
-
-function buildFilters() {
-  fillSelect("genre", allFilms.flatMap(f => splitValues(f.genere)));
-  fillSelect("slot", allFilms.flatMap(f => [
-    ...splitValues(f.collocazione), ...splitValues(f.fascia)
-  ]));
-  fillSelect("year", allFilms.flatMap(archiveYears));
-}
-
-function filmCard(film) {
-  const upcoming = isUpcoming(film);
-  const month = monthName(film);
-  const verified = film.durata_verificata === true;
-  const years = archiveYears(film);
-  const duration = durationText(film);
-  const doubts = clean(film.dubbi_durata);
-
-  return `
-    <article class="film">
-      <div class="badges">
-        ${upcoming
-          ? `<span class="badge upcoming">IN ARRIVO${month ? " · " + escapeHTML(month.toUpperCase()) : ""}</span>`
-          : `<span class="badge">ARCHIVIO</span>`}
-        <span class="badge ${verified ? "verified" : "unverified"}">
-          ${verified ? "DURATA VERIFICATA" : "DURATA DA VERIFICARE"}
-        </span>
-      </div>
-
-      <h3>${escapeHTML(film.titolo || "Titolo non disponibile")}</h3>
-
-      <div class="details">
-        <div><b>Durata:</b> ${escapeHTML(duration)}</div>
-        <div><b>Genere:</b> ${escapeHTML(film.genere || "Da verificare")}</div>
-        <div><b>Regia:</b> ${escapeHTML(film.regia || "Da verificare")}</div>
-        <div><b>Cast:</b> ${escapeHTML(film.cast || "Da verificare")}</div>
-        ${film.anno_film ? `<div><b>Anno:</b> ${escapeHTML(film.anno_film)}</div>` : ""}
-        ${film.collocazione ? `<div><b>Collocazione:</b> ${escapeHTML(film.collocazione)}</div>` : ""}
-        ${film.fascia ? `<div><b>Fascia:</b> ${escapeHTML(film.fascia)}</div>` : ""}
-        ${years.length ? `<div><b>Anni archivio:</b> ${escapeHTML(years.join(", "))}</div>` : ""}
-        ${film.file_video_rilevati !== undefined
-          ? `<div><b>File video:</b> ${escapeHTML(film.file_video_rilevati)}</div>` : ""}
-      </div>
-
-      ${doubts ? `<div class="note"><b>Dubbi sulla durata:</b> ${escapeHTML(doubts)}</div>` : ""}
-      ${film.nota_editoriale ? `<div class="note">${escapeHTML(film.nota_editoriale)}</div>` : ""}
-    </article>
-  `;
-}
-
-function applyFilters() {
-  const query = clean($("search").value).toLocaleLowerCase("it");
-  const month = $("month").value;
-  const duration = $("duration").value;
-  const genre = $("genre").value;
-  const slot = $("slot").value;
-  const year = $("year").value;
-  const type = $("type").value;
-
-  const filtered = allFilms.filter(film => {
-    const upcoming = isUpcoming(film);
-    const title = clean(film.titolo).toLocaleLowerCase("it");
-    const genreValues = splitValues(film.genere);
-    const slotValues = [
-      ...splitValues(film.collocazione), ...splitValues(film.fascia)
-    ];
-    const years = archiveYears(film);
-
-    if (query && !title.includes(query)) return false;
-    if (month && monthName(film).toLowerCase() !== month.toLowerCase()) return false;
-    if (duration && !durationMatches(film, duration)) return false;
-    if (genre && !genreValues.includes(genre)) return false;
-    if (slot && !slotValues.includes(slot)) return false;
-    if (year && !years.includes(year)) return false;
-    if (type === "upcoming" && !upcoming) return false;
-    if (type === "archive" && upcoming) return false;
-
-    return true;
-  });
-
-  filtered.sort((a,b) => {
-    const ua = isUpcoming(a), ub = isUpcoming(b);
-    if (ua !== ub) return ua ? -1 : 1;
-    const ma = MONTHS.indexOf(monthName(a));
-    const mb = MONTHS.indexOf(monthName(b));
-    if (ua && ma !== mb) return ma - mb;
-    return clean(a.titolo).localeCompare(clean(b.titolo),"it");
-  });
-
-  $("resultCount").textContent = filtered.length;
-  $("films").innerHTML = filtered.length
-    ? filtered.map(filmCard).join("")
-    : `<div class="empty">Nessun film corrisponde ai filtri selezionati.</div>`;
-}
-
-async function loadCatalog() {
-  try {
-    const response = await fetch("./catalogo.json", {cache:"no-store"});
-    if (!response.ok) throw new Error("Impossibile caricare catalogo.json (" + response.status + ")");
-    const data = await response.json();
-
-    if (!Array.isArray(data)) {
-      throw new Error("Il formato di catalogo.json non è quello previsto.");
-    }
-
-    allFilms = data;
-    $("totalFilms").textContent = allFilms.length;
-    $("upcomingFilms").textContent = allFilms.filter(isUpcoming).length;
-    $("archiveFilms").textContent = allFilms.filter(f => !isUpcoming(f)).length;
-
-    buildFilters();
-    applyFilters();
-    $("loading").textContent = "Catalogo caricato";
-  } catch (error) {
-    $("loading").textContent = "";
-    $("error").style.display = "block";
-    $("error").textContent =
-      "Errore nel caricamento del catalogo. Controlla che catalogo.json sia presente nella stessa cartella di index.html. Dettaglio: " + error.message;
-  }
-}
-
-["search","month","duration","genre","slot","year","type"].forEach(id => {
-  $(id).addEventListener(id === "search" ? "input" : "change", applyFilters);
-});
-
-loadCatalog();
+init();
 </script>
 </body>
 </html>
