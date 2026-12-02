@@ -275,8 +275,8 @@ function card(f){
 }
 async function init(){
  try{
-  const response = await fetch("./catalogo.json",{cache:"no-store"});
-  if(!response.ok) throw new Error("Impossibile caricare catalogo_aggiornato.json");
+const response = await fetch("./catalogo.json",{cache:"no-store"});
+if(!response.ok) throw new Error("Impossibile caricare catalogo.json");
   const data = await response.json();
   films = Array.isArray(data) ? data : (data.films || data.catalogo || []);
   $("total").textContent = films.length;
@@ -289,7 +289,7 @@ async function init(){
   });
  }catch(error){
   $("count").textContent = "Errore nel caricamento";
-  $("grid").innerHTML = '<div class="error">Non riesco a leggere catalogo_aggiornato.json nella cartella principale del repository.</div>';
+  $("grid").innerHTML = '<div class="error">Non riesco a leggere catalogo.json nella cartella principale del repository.</div>';
   console.error(error);
  }
 }
